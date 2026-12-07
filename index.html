@@ -1,0 +1,3824 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Fitness Tracker</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #172033;
+      --surface-3: #1e293b;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --violet: #a78bfa;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+    }
+
+    /* Top Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .topbar-row {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .topbar-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .brand-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .topbar-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Maintenance Toggle Switch */
+    .break-toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .break-toggle.active {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+
+    .toggle-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .break-toggle.active .toggle-dot {
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Progress Bars */
+    .progress-wrap {
+      margin-top: 8px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    /* Day Selector Pills */
+    .day-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .day-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-pill {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-pill.active {
+      background: var(--accent);
+      color: #06121e;
+      border-color: var(--accent);
+    }
+
+    /* Quick Staple Cards with Quantity Stepper */
+    .staple-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 420px) {
+      .staple-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .staple-card {
+      min-width: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .staple-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .staple-card.checked {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.13);
+    }
+
+    .staple-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .staple-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Quantity Stepper Controls */
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .qty-btn:active {
+      background: var(--accent);
+      color: #06121e;
+    }
+
+    .qty-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    /* Meal Sections & Checkboxes */
+    .meal-heading {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 12px 0 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .food-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 6px;
+    }
+
+    .food-item.checked {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.07);
+    }
+
+    .food-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .food-check {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--accent-2);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .food-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .food-name {
+      font-size: 0.81rem;
+      line-height: 1.28;
+      word-break: break-word;
+      display: block;
+    }
+
+    .food-sub-macro {
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .food-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Forms & Inputs */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06121e;
+    }
+
+    .btn-success {
+      background: var(--accent-2);
+      color: #052e16;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      margin-top: 0;
+      border-radius: 9px;
+    }
+
+    /* Rest Timer Bar */
+    .timer-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(167, 139, 250, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .timer-display {
+      font-size: 1.9rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .timer-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    /* Exercise Cards */
+    .ex-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .ex-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .ex-target {
+      font-size: 0.74rem;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 1fr 34px;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .set-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .set-input {
+      padding: 6px 8px;
+      font-size: 0.78rem;
+    }
+
+    .set-box {
+      width: 22px;
+      height: 22px;
+      justify-self: center;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* History & Logs */
+    .log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.82rem;
+      padding: 2px 6px;
+    }
+
+    .del-btn:hover {
+      color: var(--danger);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(74px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .ex-prev {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .ex-note-input {
+      margin-top: 8px;
+      padding: 6px 9px;
+      font-size: 0.76rem;
+      background: var(--surface);
+      border-radius: 8px;
+    }
+
+    .seg-pills {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .seg-pill.active {
+      background: var(--accent);
+      color: #06121e;
+    }
+
+    .prog-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .prog-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: 160px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="topbar-left">
+        <div class="brand-title">
+          <span>Fitness tracker</span>
+          <span class="brand-pill" id="modeBadge">CUT 1,875</span>
+        </div>
+        <div class="topbar-sub" id="dateSub">168 cm · Start 68.0 kg · Goal 62.0 kg</div>
+      </div>
+      <button type="button" class="break-toggle" id="week7Toggle" onclick="toggleWeek7Break()" style="flex-shrink:0;">
+        <span class="toggle-dot"></span>
+        <span id="week7Label">Wk 7 Break: OFF</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- TAB 1: MESS MENU & SUPPLEMENTS -->
+    <section id="tab-mess" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>Daily Macros &amp; Protein</span>
+          <span class="muted" id="activeDayLabel">Today</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>Protein</span>
+            <span id="proteinText">0g / 120g</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="proteinBar" style="background: var(--accent-2);"></div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>Calories</span>
+            <span id="calorieText">0 / 1,875 kcal</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="calorieBar" style="background: var(--accent);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-strip" id="dayStrip"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Quick-Tap Room Staples</span>
+          <span class="muted">Adjust Qty (+/-)</span>
+        </div>
+        <div class="staple-grid">
+          <div class="staple-card" id="stapleWheyCard">
+            <div>
+              <div class="staple-name" id="wheyStatus">1 Scoop Whey Protein</div>
+              <div class="staple-meta" id="wheyMeta">0g P · 0 kcal (24g/scoop)</div>
+            </div>
+            <div class="staple-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleStaple('whey')">Toggle</button>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" onclick="adjustStapleQty('whey', -0.5)">−</button>
+                <span class="qty-val" id="wheyQtyVal">0x</span>
+                <button type="button" class="qty-btn" onclick="adjustStapleQty('whey', 0.5)">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="staple-card" id="stapleLassiCard">
+            <div>
+              <div class="staple-name" id="lassiStatus">Amul High Protein Lassi</div>
+              <div class="staple-meta" id="lassiMeta">0g P · 0 kcal (15g/pack)</div>
+            </div>
+            <div class="staple-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleStaple('lassi')">Toggle</button>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" onclick="adjustStapleQty('lassi', -0.5)">−</button>
+                <span class="qty-val" id="lassiQtyVal">0x</span>
+                <button type="button" class="qty-btn" onclick="adjustStapleQty('lassi', 0.5)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="menuCardTitle">IIMT Mess Menu</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="resetCurrentDayMenu()">Reset Day</button>
+        </div>
+        <div class="muted" style="margin-bottom:6px; font-size:0.74rem;">
+          Use <strong>− / +</strong> for exact portions (e.g. <strong>0.5x</strong> on 2 Eggs = 1 egg; <strong>2x–3x</strong> on Roti &amp; Dahi katori; <strong>0.5x–1.5x</strong> on Plain Rice).
+        </div>
+        <div id="mealGroupsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Custom Food Quick-Add</span></div>
+        <form id="customFoodForm" onsubmit="addCustomFood(event)">
+          <input type="text" id="cfName" placeholder="Item name (e.g., 1 Boiled Egg / Paneer / Oats)" required />
+          <div class="form-row">
+            <input type="number" id="cfProtein" placeholder="Protein (g)" min="0" max="200" step="0.5" required />
+            <input type="number" id="cfKcal" placeholder="Calories (kcal)" min="0" max="2500" step="1" required />
+          </div>
+          <button type="submit" class="btn btn-primary">+ Add to Today's Log</button>
+        </form>
+        <div id="customFoodList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Past Daily Nutrition Totals</span></div>
+        <div id="nutritionHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 5-DAY COMMERCIAL GYM WORKOUT LOG & REST TIMER -->
+    <section id="tab-gym" class="tab-panel">
+      <div class="timer-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="muted" style="font-size:0.72rem; text-transform:uppercase;">Rest Timer</div>
+            <div class="timer-display" id="timerDisplay">01:30</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" id="timerStartPauseBtn" onclick="toggleTimer()">Start</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetTimer()">Reset</button>
+          </div>
+        </div>
+        <div class="timer-presets">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setTimerSeconds(60)">60s</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setTimerSeconds(90)">90s (Default)</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setTimerSeconds(150)">2.5m (150s)</button>
+        </div>
+      </div>
+
+      <div class="day-strip" id="gymDayStrip"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="gymSplitTitle">Workout</span>
+          <span class="muted" id="gymSplitFocus">Mon/Tue/Wed/Fri/Sat</span>
+        </div>
+        <div id="gymExercisesContainer"></div>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+          <div class="muted" style="font-size:0.74rem; font-weight:700; margin-bottom:6px;">Add Extra / Swap Exercise for Today</div>
+          <form id="customExerciseForm" onsubmit="addCustomExercise(event)">
+            <input type="text" id="ceName" placeholder="Exercise name (e.g., Dips, Cable Flyes, Leg Extensions)" required />
+            <div class="form-row">
+              <input type="number" id="ceSets" placeholder="Sets (def 3)" min="1" max="10" step="1" value="3" />
+              <input type="text" id="ceTarget" placeholder="Target (e.g., 3 x 10–12)" />
+            </div>
+            <button type="submit" class="btn btn-secondary">+ Add Exercise</button>
+          </form>
+        </div>
+        <button type="button" class="btn btn-success" onclick="saveWorkoutSession()">Save Session to History</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Progression &amp; Volume Summary</span>
+          <span class="muted" id="gymVolumeBadge">0 sets · 0 kg</span>
+        </div>
+        <div id="gymProgressionSummary"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Saved Workout Sessions</span></div>
+        <div id="workoutHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MORNING WEIGHT & WAIST TRACKER -->
+    <section id="tab-body" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">7-Day Avg Weight</div>
+          <div class="kpi-val" id="avgWeightVal">68.0 kg</div>
+          <div class="kpi-sub" id="weightDeltaSub">Target: 62.0 kg</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Est. Navy Body Fat</div>
+          <div class="kpi-val" id="navyBfVal">23.6%</div>
+          <div class="kpi-sub" id="bfTargetSub">Target: ~15–16%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Weight &amp; Waist Trend</span>
+          <div class="seg-pills" id="chartModePills">
+            <button type="button" class="seg-pill active" data-mode="both" onclick="setBodyChartMode('both')">Both</button>
+            <button type="button" class="seg-pill" data-mode="weight" onclick="setBodyChartMode('weight')">Weight</button>
+            <button type="button" class="seg-pill" data-mode="waist" onclick="setBodyChartMode('waist')">Waist</button>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>Weight Cut (68.0 → 62.0 kg)</span>
+            <span id="weightProgText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="weightProgBar" style="background: var(--accent-2);"></div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>Waist Cut (86.5 → 77.5 cm)</span>
+            <span id="waistProgText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="waistProgBar" style="background: var(--violet);"></div>
+          </div>
+        </div>
+        <svg class="chart-svg" id="weightChart" viewBox="0 0 480 160" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Log Fasted Morning Check-In</span></div>
+        <form id="bodyLogForm" onsubmit="addBodyLog(event)">
+          <div class="form-row">
+            <input type="date" id="bodyDate" required />
+            <input type="number" id="bodyWeight" placeholder="Weight (kg)" step="0.1" min="40" max="150" required />
+          </div>
+          <div class="form-row">
+            <input type="number" id="bodyWaist" placeholder="Navel Waist (cm)" step="0.1" min="50" max="150" required />
+            <input type="number" id="bodyNeck" placeholder="Neck (cm, def 32)" step="0.1" min="20" max="60" value="32" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Save Morning Check-In</button>
+        </form>
+        <div id="bodyLogsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 12-WEEK CUT GUIDE & JSON BACKUP/RESTORE -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>12-Week Cut Blueprint (168 cm Male)</span></div>
+        <div class="muted" style="line-height:1.45;">
+          Baseline: <strong>68.0 kg</strong> · Morning Waist: <strong>86.5 cm</strong> · Neck: <strong>32.0 cm</strong> (~23.6% Navy BF).<br/>
+          Goal: <strong>62.0 kg</strong> &amp; <strong>~77.5 cm</strong> waist (~15–16% BF).<br/>
+          Daily Targets: <strong>120g Protein</strong> · <strong>1,850–1,900 kcal</strong> (or <strong>2,250 kcal</strong> on Week 7 diet break).
+        </div>
+        <div class="log-item">
+          <strong>Weeks 1–4 (Foundation &amp; Habit Lock):</strong> Hit 120g protein daily via eggs, mess dal/curd/dahi, 1 scoop whey, and Amul high-protein lassi. Keep compound lifts progressive on Mon/Tue/Wed/Fri/Sat.
+        </div>
+        <div class="log-item">
+          <strong>Weeks 5–6 (Mid-Cut Adherence):</strong> Maintain ~0.5 kg/week trend drop using 7-day rolling weight average rather than single-day scale fluctuations.
+        </div>
+        <div class="log-item">
+          <strong>Week 7 (Diet Break @ 2,250 kcal):</strong> Toggle <em>Wk 7 Break</em> ON in the header to raise calories to 2,250 kcal while keeping protein at 120g to support training recovery and adherence.
+        </div>
+        <div class="log-item">
+          <strong>Weeks 8–12 (Final Push to 62 kg):</strong> Return to 1,850–1,900 kcal cut target, preserve strength on bench/squat/RDL/deadlift/rows, and track waist weekly.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>JSON Backup &amp; Restore</span></div>
+        <div class="form-row">
+          <button type="button" class="btn btn-primary" onclick="copyJsonBackup()">Copy JSON Backup</button>
+          <button type="button" class="btn btn-secondary" onclick="downloadJsonBackup()">Download .JSON</button>
+        </div>
+        <textarea id="jsonBackupBox" rows="6" style="margin-top:10px; font-family:monospace; font-size:0.72rem;" placeholder="JSON backup appears here or paste JSON to restore..."></textarea>
+        <button type="button" class="btn btn-success" onclick="restoreJsonBackup()">Restore JSON Backup</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="mess" onclick="switchTab('mess')">
+        <span>Mess</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="gym" onclick="switchTab('gym')">
+        <span>Gym</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="body" onclick="switchTab('body')">
+        <span>Body</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="guide" onclick="switchTab('guide')">
+        <span>Guide</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'hostel_cut_gym_tracker_v3';
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const HEIGHT_CM = 168;
+    const TARGET_WEIGHT = 62.0;
+    const TARGET_WAIST = 77.5;
+    const START_WEIGHT = 68.0;
+    const START_WAIST = 86.5;
+    const PROTEIN_TARGET = 120;
+
+    const MENU_DATA = {
+  "Sunday": {
+    "Breakfast": [
+      {
+        "id": "sun_bre_1",
+        "name": "Poha (Main Item)",
+        "p": 6,
+        "kcal": 250,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sun_bre_2",
+        "name": "Sev with Peanut chutney (Side Dish)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_bre_4",
+        "name": "Honey Almond cornflakes (CornFlakes)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_bre_6",
+        "name": "Black chickpea (Sprouts)",
+        "p": 7,
+        "kcal": 115,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sun_bre_7",
+        "name": "Boiled eggs (Egg(2 Nos))",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Lunch": [
+      {
+        "id": "sun_lun_9",
+        "name": "Chicken Biryani ( Seeraga Samba Rice) (Rice)",
+        "p": 28,
+        "kcal": 560,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sun_lun_10",
+        "name": "Boiled Egg with Potato Chips, Biriyani Salan (Dal)",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sun_lun_11",
+        "name": "Veg Biryani ( Seeraga Samba Rice) with Gobi 65 (Veg Dry)",
+        "p": 7,
+        "kcal": 340,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_lun_12",
+        "name": "Kadai Paneer (Veg Gravy)",
+        "p": 13,
+        "kcal": 290,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_lun_13",
+        "name": "Boiled egg (Egg (2 Nos))",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sun_lun_14",
+        "name": "Onion Raita (Curd/Raita)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sun_lun_15",
+        "name": "Mixed fruit juice (Juice)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_lun_16",
+        "name": "Butterscotch Ice Cream (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_lun_roti",
+        "name": "Roti (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "sun_lun_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sun_lun_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      }
+    ],
+    "Snacks": [
+      {
+        "id": "sun_sna_21",
+        "name": "Dahi Papdi Chaat (Main Item)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_sna_23",
+        "name": "Rose Milk (Beverage)",
+        "p": 7,
+        "kcal": 210,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_sna_eggs",
+        "name": "Boiled Eggs (2 Nos)",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Dinner": [
+      {
+        "id": "sun_din_25",
+        "name": "Lemon Rice (Rice)",
+        "p": 5,
+        "kcal": 270,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_din_26",
+        "name": "Dal Fry (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sun_din_27",
+        "name": "Masala Vankaya (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_din_29",
+        "name": "Aloo Posto Curry (Veg Gravy)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_din_32",
+        "name": "Semiya Kesari (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_din_roti",
+        "name": "Roti / Naan / Kulcha (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "sun_din_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_din_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sun_din_dahi",
+        "name": "Dahi / Curd (1 katori / ~100g)",
+        "p": 4,
+        "kcal": 70,
+        "checked": true,
+        "defaultQty": 2.5
+      }
+    ]
+  },
+  "Monday": {
+    "Breakfast": [
+      {
+        "id": "mon_bre_1",
+        "name": "Onion Uttapam (Main Item)",
+        "p": 8,
+        "kcal": 280,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "mon_bre_2",
+        "name": "Kadala curry & Coconut Chutney (Side Dish)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "mon_bre_4",
+        "name": "Chocos (CornFlakes)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_bre_6",
+        "name": "peanuts (Sprouts)",
+        "p": 7,
+        "kcal": 115,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "mon_bre_7",
+        "name": "Boiled eggs (Egg(2 Nos))",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Lunch": [
+      {
+        "id": "mon_lun_9",
+        "name": "Ghee Rice (Rice)",
+        "p": 5,
+        "kcal": 270,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_lun_10",
+        "name": "Dal Makhni (Dal)",
+        "p": 9,
+        "kcal": 230,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "mon_lun_11",
+        "name": "Gobi Matar (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_lun_12",
+        "name": "Lauki Chana Masala (Veg Gravy)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_lun_13",
+        "name": "Egg Bhurji (Egg (2 Nos))",
+        "p": 14,
+        "kcal": 210,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "mon_lun_14",
+        "name": "Cucumber Raita (Curd/Raita)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "mon_lun_15",
+        "name": "Masala Buttermilk (Juice)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "mon_lun_16",
+        "name": "Gulab Jamun (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_lun_roti",
+        "name": "Roti (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "mon_lun_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "mon_lun_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      }
+    ],
+    "Snacks": [
+      {
+        "id": "mon_sna_21",
+        "name": "Potato Bonda (Main Item)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_sna_22",
+        "name": "Mint chuthney (Side Dish)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_sna_23",
+        "name": "Banana Milkshake (Beverage)",
+        "p": 7,
+        "kcal": 210,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_sna_eggs",
+        "name": "Boiled Eggs (2 Nos)",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Dinner": [
+      {
+        "id": "mon_din_25",
+        "name": "Jeera rice (Rice)",
+        "p": 5,
+        "kcal": 270,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_din_26",
+        "name": "Green Moong Dal (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "mon_din_27",
+        "name": "Carrot and peas (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_din_29",
+        "name": "Matar Mushroom (Veg Gravy)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_din_32",
+        "name": "Payasam (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_din_roti",
+        "name": "Roti / Naan / Kulcha (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "mon_din_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_din_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "mon_din_dahi",
+        "name": "Dahi / Curd (1 katori / ~100g)",
+        "p": 4,
+        "kcal": 70,
+        "checked": true,
+        "defaultQty": 2.5
+      }
+    ]
+  },
+  "Tuesday": {
+    "Breakfast": [
+      {
+        "id": "tue_bre_1",
+        "name": "Poori (Main Item)",
+        "p": 6,
+        "kcal": 290,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "tue_bre_2",
+        "name": "Aloo masala (Side Dish)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_bre_4",
+        "name": "Honey Almond cornflakes (CornFlakes)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_bre_6",
+        "name": "Green moong (Sprouts)",
+        "p": 7,
+        "kcal": 115,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "tue_bre_7",
+        "name": "Omelette (Egg(2 Nos))",
+        "p": 13,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Lunch": [
+      {
+        "id": "tue_lun_9",
+        "name": "Veg Biriyani (Rice)",
+        "p": 7,
+        "kcal": 340,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_lun_10",
+        "name": "Urad Dal (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "tue_lun_11",
+        "name": "Paneer Bhurji (Veg Dry)",
+        "p": 14,
+        "kcal": 250,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "tue_lun_12",
+        "name": "Methi matar malai (Veg Gravy)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_lun_13",
+        "name": "Pepper Egg Masala (Egg (2 Nos))",
+        "p": 14,
+        "kcal": 225,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "tue_lun_14",
+        "name": "Curd (Curd/Raita)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "tue_lun_15",
+        "name": "Orange Squash (Juice)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_lun_16",
+        "name": "Moong Daal payasam (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_lun_roti",
+        "name": "Roti (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "tue_lun_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "tue_lun_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      }
+    ],
+    "Snacks": [
+      {
+        "id": "tue_sna_21",
+        "name": "Bombay Sandwich (Main Item)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_sna_22",
+        "name": "Ketchup (Side Dish)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_sna_23",
+        "name": "Badam Milk (Beverage)",
+        "p": 7,
+        "kcal": 210,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_sna_eggs",
+        "name": "Boiled Eggs (2 Nos)",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Dinner": [
+      {
+        "id": "tue_din_25",
+        "name": "Masala Kichdi (Rice)",
+        "p": 7,
+        "kcal": 340,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_din_26",
+        "name": "Masoor Dal (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "tue_din_27",
+        "name": "Tinda Masala (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_din_32",
+        "name": "Pudding (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_din_roti",
+        "name": "Roti / Naan / Kulcha (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "tue_din_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_din_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "tue_din_dahi",
+        "name": "Dahi / Curd (1 katori / ~100g)",
+        "p": 4,
+        "kcal": 70,
+        "checked": true,
+        "defaultQty": 2.5
+      }
+    ]
+  },
+  "Wednesday": {
+    "Breakfast": [
+      {
+        "id": "wed_bre_1",
+        "name": "Idly & Medu Vada (Main Item)",
+        "p": 8,
+        "kcal": 280,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_bre_2",
+        "name": "Sambar & Onion Chutney (Side Dish)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_bre_4",
+        "name": "Chocos (CornFlakes)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "wed_bre_6",
+        "name": "Black chickpea (Sprouts)",
+        "p": 7,
+        "kcal": 115,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_bre_7",
+        "name": "Omelette (Egg(2 Nos))",
+        "p": 13,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Lunch": [
+      {
+        "id": "wed_lun_9",
+        "name": "Soya Pulao (Rice)",
+        "p": 11,
+        "kcal": 360,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "wed_lun_10",
+        "name": "Dal Fry (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_lun_11",
+        "name": "Dry Channa Masala (Veg Dry)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_lun_12",
+        "name": "Rajma Masala (Veg Gravy)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_lun_13",
+        "name": "Egg Curry (Egg (2 Nos))",
+        "p": 14,
+        "kcal": 230,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_lun_14",
+        "name": "Curd (Curd/Raita)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_lun_15",
+        "name": "Lemon Juice (Juice)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "wed_lun_16",
+        "name": "Fruit Custard (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "wed_lun_roti",
+        "name": "Roti (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "wed_lun_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_lun_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      }
+    ],
+    "Snacks": [
+      {
+        "id": "wed_sna_21",
+        "name": "Chole Tikki (Main Item)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_sna_23",
+        "name": "Chocolate Milk (Beverage)",
+        "p": 7,
+        "kcal": 210,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "wed_sna_eggs",
+        "name": "Boiled Eggs (2 Nos)",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Dinner": [
+      {
+        "id": "wed_din_29",
+        "name": "Hyderabadi Laal Chicken (Veg Gravy)",
+        "p": 26,
+        "kcal": 310,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_din_30",
+        "name": "Paneer Do Pyazaa",
+        "p": 14,
+        "kcal": 270,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "wed_din_32",
+        "name": "Choco Chips Ice Cream (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "wed_din_roti",
+        "name": "Roti / Naan / Kulcha (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "wed_din_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "wed_din_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "wed_din_dahi",
+        "name": "Dahi / Curd (1 katori / ~100g)",
+        "p": 4,
+        "kcal": 70,
+        "checked": true,
+        "defaultQty": 2.5
+      }
+    ]
+  },
+  "Thursday": {
+    "Breakfast": [
+      {
+        "id": "thu_bre_1",
+        "name": "Aloo Paratha (Main Item)",
+        "p": 7,
+        "kcal": 310,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_bre_2",
+        "name": "Curd & Mint Chutney (Side Dish)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_bre_4",
+        "name": "Muesli (CornFlakes)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_bre_6",
+        "name": "Peanuts (Sprouts)",
+        "p": 7,
+        "kcal": 115,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_bre_7",
+        "name": "Boiled eggs (Egg(2 Nos))",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Lunch": [
+      {
+        "id": "thu_lun_9",
+        "name": "Mushroom Biriyani (Rice)",
+        "p": 7,
+        "kcal": 340,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_lun_10",
+        "name": "Chana Dal Fry (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_lun_11",
+        "name": "Gobi 65 (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_lun_12",
+        "name": "Veg Kolhapuri (Veg Gravy)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_lun_13",
+        "name": "Boiled egg (Egg (2 Nos))",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_lun_14",
+        "name": "Curd (Curd/Raita)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_lun_15",
+        "name": "Masala Buttermilk (Juice)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_lun_16",
+        "name": "Boondi Ladoo (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_lun_roti",
+        "name": "Roti (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "thu_lun_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_lun_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      }
+    ],
+    "Snacks": [
+      {
+        "id": "thu_sna_21",
+        "name": "Spiced Sweet Corn (Main Item)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_sna_23",
+        "name": "Muskmelon milkshake (Beverage)",
+        "p": 7,
+        "kcal": 210,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_sna_eggs",
+        "name": "Boiled Eggs (2 Nos)",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Dinner": [
+      {
+        "id": "thu_din_25",
+        "name": "Mint Rice (Rice)",
+        "p": 5,
+        "kcal": 270,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_din_26",
+        "name": "Urad Dal (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_din_27",
+        "name": "Masala Bhindi (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_din_29",
+        "name": "Ghugni (Veg Gravy)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "thu_din_32",
+        "name": "Moong Halwa (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_din_roti",
+        "name": "Roti / Naan / Kulcha (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "thu_din_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_din_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "thu_din_dahi",
+        "name": "Dahi / Curd (1 katori / ~100g)",
+        "p": 4,
+        "kcal": 70,
+        "checked": true,
+        "defaultQty": 2.5
+      }
+    ]
+  },
+  "Friday": {
+    "Breakfast": [
+      {
+        "id": "fri_bre_1",
+        "name": "Bature (Main Item)",
+        "p": 7,
+        "kcal": 330,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "fri_bre_2",
+        "name": "Chole Masala (Side Dish)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "fri_bre_4",
+        "name": "Plain cornflakes (CornFlakes)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_bre_6",
+        "name": "Green moong (Sprouts)",
+        "p": 7,
+        "kcal": 115,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "fri_bre_7",
+        "name": "Omlette (Egg(2 Nos))",
+        "p": 13,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Lunch": [
+      {
+        "id": "fri_lun_9",
+        "name": "Lemon Rice (Rice)",
+        "p": 5,
+        "kcal": 270,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_lun_10",
+        "name": "Masoor Dal (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "fri_lun_11",
+        "name": "Aloo Fry (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_lun_12",
+        "name": "Kadhi Pakoda (Veg Gravy)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_lun_13",
+        "name": "Egg Chettinad (Egg (2 Nos))",
+        "p": 15,
+        "kcal": 245,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "fri_lun_14",
+        "name": "Curd (Curd/Raita)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "fri_lun_15",
+        "name": "Orange Squash (Juice)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_lun_16",
+        "name": "Semiya Payasam (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_lun_roti",
+        "name": "Roti (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "fri_lun_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "fri_lun_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      }
+    ],
+    "Snacks": [
+      {
+        "id": "fri_sna_21",
+        "name": "Chow mien (Main Item)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_sna_22",
+        "name": "Ketchup (Side Dish)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_sna_23",
+        "name": "Rose Milk (Beverage)",
+        "p": 7,
+        "kcal": 210,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_sna_eggs",
+        "name": "Boiled Eggs (2 Nos)",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Dinner": [
+      {
+        "id": "fri_din_25",
+        "name": "Matar Pulao (Rice)",
+        "p": 7,
+        "kcal": 340,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_din_26",
+        "name": "Dal Tadka (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "fri_din_27",
+        "name": "Sev Tamatar (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_din_29",
+        "name": "Veg Kuruma (Veg Gravy)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_din_32",
+        "name": "Fruit Custard (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_din_roti",
+        "name": "Roti / Naan / Kulcha (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "fri_din_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_din_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "fri_din_dahi",
+        "name": "Dahi / Curd (1 katori / ~100g)",
+        "p": 4,
+        "kcal": 70,
+        "checked": true,
+        "defaultQty": 2.5
+      }
+    ]
+  },
+  "Saturday": {
+    "Breakfast": [
+      {
+        "id": "sat_bre_1",
+        "name": "Masala Dosa (Main Item)",
+        "p": 7,
+        "kcal": 300,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sat_bre_2",
+        "name": "Sambar & Coconut Chutney (Side Dish)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sat_bre_4",
+        "name": "Chocos (CornFlakes)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_bre_6",
+        "name": "Black chickpea (Sprouts)",
+        "p": 7,
+        "kcal": 115,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sat_bre_7",
+        "name": "Boiled Eggs (Egg(2 Nos))",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Lunch": [
+      {
+        "id": "sat_lun_9",
+        "name": "Jeera Rice (Rice)",
+        "p": 5,
+        "kcal": 270,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_lun_10",
+        "name": "Dal Tadka (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sat_lun_11",
+        "name": "Mix Veg (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_lun_12",
+        "name": "Punjabi Chole Masala (Veg Gravy)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sat_lun_13",
+        "name": "Fried egg masala (Egg (2 Nos))",
+        "p": 14,
+        "kcal": 235,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sat_lun_14",
+        "name": "Curd (Curd/Raita)",
+        "p": 5,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sat_lun_15",
+        "name": "Lemon Juice (Juice)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_lun_16",
+        "name": "Jalebi (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_lun_roti",
+        "name": "Roti (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "sat_lun_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sat_lun_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      }
+    ],
+    "Snacks": [
+      {
+        "id": "sat_sna_21",
+        "name": "Misal Pav (Main Item)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_sna_23",
+        "name": "Banana milkshake (Beverage)",
+        "p": 7,
+        "kcal": 210,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_sna_eggs",
+        "name": "Boiled Eggs (2 Nos)",
+        "p": 12,
+        "kcal": 140,
+        "checked": true,
+        "defaultQty": 1
+      }
+    ],
+    "Dinner": [
+      {
+        "id": "sat_din_25",
+        "name": "Schezwan Fried Rice (Rice)",
+        "p": 7,
+        "kcal": 340,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_din_26",
+        "name": "Moong Dal Tadka (Dal)",
+        "p": 8,
+        "kcal": 175,
+        "checked": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "sat_din_27",
+        "name": "Veg Manchurian (Veg Dry)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_din_29",
+        "name": "Lauki Chana Masla (Veg Gravy)",
+        "p": 5,
+        "kcal": 180,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_din_32",
+        "name": "Gulab Jamun (Dessert)",
+        "p": 4,
+        "kcal": 240,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_din_roti",
+        "name": "Roti / Naan / Kulcha (1 pc)",
+        "p": 3,
+        "kcal": 85,
+        "checked": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "sat_din_plainrice",
+        "name": "Plain Rice (1 portion / ~150g cooked)",
+        "p": 4,
+        "kcal": 195,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_din_papad",
+        "name": "Papad / Fryums (1 pc)",
+        "p": 2,
+        "kcal": 55,
+        "checked": false,
+        "defaultQty": 0
+      },
+      {
+        "id": "sat_din_dahi",
+        "name": "Dahi / Curd (1 katori / ~100g)",
+        "p": 4,
+        "kcal": 70,
+        "checked": true,
+        "defaultQty": 2.5
+      }
+    ]
+  }
+};
+
+    const GYM_SPLITS = {
+      Monday: {
+        title: 'Mon — Upper A',
+        focus: 'Push / Pull Strength + Arms',
+        rest: false,
+        exercises: [
+          { id: 'mon_bench', name: 'Incline / Flat Bench Press', target: '42.5kg x 3 x 6–8', sets: 3, defaultWeight: '42.5', defaultReps: '7' },
+          { id: 'mon_row', name: 'Chest-Supported / Cable Row', target: '40kg x 3 x 8–10', sets: 3, defaultWeight: '40', defaultReps: '9' },
+          { id: 'mon_ohp', name: 'Seated DB Overhead Press', target: '15kg x 3 x 8–10', sets: 3, defaultWeight: '15', defaultReps: '9' },
+          { id: 'mon_lat', name: 'Lat Pulldown', target: '50kg x 3 x 8–12', sets: 3, defaultWeight: '50', defaultReps: '10' },
+          { id: 'mon_tri', name: 'Cable Tricep Pushdowns', target: '20kg x 2 x 12–15', sets: 2, defaultWeight: '20', defaultReps: '14' },
+          { id: 'mon_bi', name: 'DB Bicep Curls', target: '10kg x 2 x 12–15', sets: 2, defaultWeight: '10', defaultReps: '13' }
+        ]
+      },
+      Tuesday: {
+        title: 'Tue — Lower A',
+        focus: 'Quad & Posterior Chain',
+        rest: false,
+        exercises: [
+          { id: 'tue_sq', name: 'Hack / Back Squat', target: '2–3 x 6–8', sets: 3, defaultWeight: '', defaultReps: '7' },
+          { id: 'tue_rdl', name: 'Romanian Deadlift (RDL)', target: '2–3 x 8–10', sets: 3, defaultWeight: '', defaultReps: '9' },
+          { id: 'tue_lp', name: 'Leg Press', target: '3 x 10–12', sets: 3, defaultWeight: '', defaultReps: '11' },
+          { id: 'tue_lc', name: 'Leg Curl', target: '2 x 12–15', sets: 2, defaultWeight: '', defaultReps: '13' },
+          { id: 'tue_calf', name: 'Standing Calf Raises', target: '3 x 12–15', sets: 3, defaultWeight: '', defaultReps: '14' }
+        ]
+      },
+      Wednesday: {
+        title: 'Wed — Push',
+        focus: 'Chest, Delts, Triceps & Core',
+        rest: false,
+        exercises: [
+          { id: 'wed_incdb', name: 'Incline DB Press', target: '3 x 8–12', sets: 3, defaultWeight: '', defaultReps: '10' },
+          { id: 'wed_pec', name: 'Machine Chest Press / Pec Deck', target: '3 x 10–12', sets: 3, defaultWeight: '', defaultReps: '11' },
+          { id: 'wed_latr', name: 'DB Lateral Raises', target: '4 x 12–15', sets: 4, defaultWeight: '', defaultReps: '14' },
+          { id: 'wed_ohxt', name: 'Overhead Tricep Extension', target: '3 x 10–14', sets: 3, defaultWeight: '', defaultReps: '12' },
+          { id: 'wed_core', name: 'Cable Crunches / Knee Raises', target: '3 x 12–15', sets: 3, defaultWeight: '', defaultReps: '14' }
+        ]
+      },
+      Thursday: {
+        title: 'Thursday — Rest & Recovery',
+        focus: 'Active Recovery / Step Walk',
+        rest: true,
+        exercises: []
+      },
+      Friday: {
+        title: 'Fri — Pull',
+        focus: 'Back Width/Thickness, Rear Delts & Biceps',
+        rest: false,
+        exercises: [
+          { id: 'fri_pull', name: 'Lat Pulldown / Pull-Ups', target: '3 x 8–12', sets: 3, defaultWeight: '', defaultReps: '10' },
+          { id: 'fri_row', name: 'Single-Arm DB / Cable Row', target: '3 x 8–12', sets: 3, defaultWeight: '', defaultReps: '10' },
+          { id: 'fri_rear', name: 'Rear Delt Flyes', target: '3 x 12–15', sets: 3, defaultWeight: '', defaultReps: '14' },
+          { id: 'fri_fp', name: 'Face Pulls', target: '2 x 12–15', sets: 2, defaultWeight: '', defaultReps: '14' },
+          { id: 'fri_curl', name: 'Incline DB / Hammer Curls', target: '3 x 10–14', sets: 3, defaultWeight: '', defaultReps: '12' }
+        ]
+      },
+      Saturday: {
+        title: 'Sat — Lower B',
+        focus: 'Deadlift & Unilateral Lower',
+        rest: false,
+        exercises: [
+          { id: 'sat_dl', name: 'Trap Bar / Conventional Deadlift', target: '2–3 x 5–6', sets: 3, defaultWeight: '', defaultReps: '5' },
+          { id: 'sat_bss', name: 'Bulgarian Split Squat', target: '2–3 x 8–12', sets: 3, defaultWeight: '', defaultReps: '10' },
+          { id: 'sat_lc', name: 'Leg Curl', target: '3 x 10–12', sets: 3, defaultWeight: '', defaultReps: '11' },
+          { id: 'sat_le', name: 'Leg Extensions', target: '2 x 12–15', sets: 2, defaultWeight: '', defaultReps: '13' },
+          { id: 'sat_calf', name: 'Calf Raises', target: '3 x 12–15', sets: 3, defaultWeight: '', defaultReps: '14' }
+        ]
+      },
+      Sunday: {
+        title: 'Sunday — Rest & Prep',
+        focus: 'Full Recovery & Weekly Reset',
+        rest: true,
+        exercises: []
+      }
+    };
+
+    function getLocalDateISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function getTodayDayName() {
+      return DAYS[new Date().getDay()];
+    }
+
+    function defaultDayQuantities(dayName) {
+      const map = {};
+      ['Breakfast', 'Lunch', 'Snacks', 'Dinner'].forEach(meal => {
+        (MENU_DATA[dayName][meal] || []).forEach(item => {
+          map[item.id] = typeof item.defaultQty === 'number' ? item.defaultQty : (item.checked ? 1 : 0);
+        });
+      });
+      return map;
+    }
+
+    function computeDayTotals(dayName, quantitiesMap, stapleQty, customFoods) {
+      let totalP = 0;
+      let totalKcal = 0;
+      totalP += (Number(stapleQty.whey) || 0) * 24;
+      totalKcal += (Number(stapleQty.whey) || 0) * 120;
+      totalP += (Number(stapleQty.lassi) || 0) * 15;
+      totalKcal += (Number(stapleQty.lassi) || 0) * 107;
+
+      const dayMenu = MENU_DATA[dayName] || {};
+      ['Breakfast', 'Lunch', 'Snacks', 'Dinner'].forEach(meal => {
+        (dayMenu[meal] || []).forEach(it => {
+          const q = Number(quantitiesMap[it.id]) || 0;
+          if (q > 0) {
+            totalP += it.p * q;
+            totalKcal += it.kcal * q;
+          }
+        });
+      });
+
+      (customFoods || []).forEach(cf => {
+        const q = Number(cf.qty ?? 1) || 0;
+        totalP += (Number(cf.p) || 0) * q;
+        totalKcal += (Number(cf.kcal) || 0) * q;
+      });
+
+      return { totalP, totalKcal };
+    }
+
+    function createDefaultState() {
+      const todayISO = getLocalDateISO();
+      const todayDay = getTodayDayName();
+      const dayQtyByDay = {};
+      DAYS.forEach(d => {
+        dayQtyByDay[d] = defaultDayQuantities(d);
+      });
+
+      return {
+        lastDate: todayISO,
+        week7Break: false,
+        selectedMessDay: todayDay,
+        selectedGymDay: GYM_SPLITS[todayDay].rest ? 'Monday' : todayDay,
+        stapleQty: { whey: 0, lassi: 0 },
+        dayQtyByDay,
+        customFoods: [],
+        nutritionHistory: [],
+        gymDrafts: {},
+        extraSetsByExercise: {},
+        customExercisesByDay: {},
+        exerciseNotes: {},
+        bodyChartMode: 'both',
+        workoutHistory: [],
+        bodyLogs: [
+          { date: todayISO, weight: 68.0, waist: 86.5, neck: 32.0 }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hostel_cut_gym_tracker_v2') || localStorage.getItem('hostel_cut_gym_tracker_v1');
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = createDefaultState();
+
+        // Merge saved quantities only for IDs that still exist in updated MENU_DATA
+        let mergedDayQty = { ...base.dayQtyByDay };
+        if (parsed.dayQtyByDay) {
+          DAYS.forEach(d => {
+            const validIds = new Set(Object.keys(base.dayQtyByDay[d]));
+            const savedForDay = parsed.dayQtyByDay[d] || {};
+            Object.keys(savedForDay).forEach(k => {
+              if (validIds.has(k)) {
+                mergedDayQty[d][k] = savedForDay[k];
+              }
+            });
+          });
+        }
+
+        let migratedStaples = base.stapleQty;
+        if (parsed.stapleQty) {
+          migratedStaples = { ...base.stapleQty, ...parsed.stapleQty };
+        }
+
+        const merged = {
+          ...base,
+          ...parsed,
+          stapleQty: migratedStaples,
+          dayQtyByDay: mergedDayQty,
+          extraSetsByExercise: parsed.extraSetsByExercise && typeof parsed.extraSetsByExercise === 'object' ? parsed.extraSetsByExercise : {},
+          customExercisesByDay: parsed.customExercisesByDay && typeof parsed.customExercisesByDay === 'object' ? parsed.customExercisesByDay : {},
+          exerciseNotes: parsed.exerciseNotes && typeof parsed.exerciseNotes === 'object' ? parsed.exerciseNotes : {},
+          bodyChartMode: ['both', 'weight', 'waist'].includes(parsed.bodyChartMode) ? parsed.bodyChartMode : 'both',
+          nutritionHistory: Array.isArray(parsed.nutritionHistory) ? parsed.nutritionHistory : []
+        };
+
+        const todayISO = getLocalDateISO();
+        if (merged.lastDate && merged.lastDate !== todayISO) {
+          const prevDayName = DAYS[new Date(merged.lastDate + 'T12:00:00').getDay()] || getTodayDayName();
+          const prevTotals = computeDayTotals(
+            prevDayName,
+            merged.dayQtyByDay[prevDayName] || {},
+            merged.stapleQty,
+            merged.customFoods
+          );
+          merged.nutritionHistory.unshift({
+            date: merged.lastDate,
+            dayName: prevDayName,
+            protein: Math.round(prevTotals.totalP * 10) / 10,
+            kcal: Math.round(prevTotals.totalKcal)
+          });
+          merged.nutritionHistory = merged.nutritionHistory.slice(0, 60);
+
+          merged.stapleQty = { whey: 0, lassi: 0 };
+          merged.customFoods = [];
+          const freshQty = {};
+          DAYS.forEach(d => { freshQty[d] = defaultDayQuantities(d); });
+          merged.dayQtyByDay = freshQty;
+          merged.lastDate = todayISO;
+          merged.selectedMessDay = getTodayDayName();
+        } else {
+          merged.lastDate = todayISO;
+        }
+        return merged;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage quota warning');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
+      if (tabName === 'body') renderBodyTab();
+    }
+
+    function getCalorieTarget() {
+      return state.week7Break ? 2250 : 1875;
+    }
+
+    function toggleWeek7Break() {
+      state.week7Break = !state.week7Break;
+      saveState();
+      renderHeader();
+      renderMessTab();
+      showToast(state.week7Break ? 'Week 7 Maintenance Break: 2,250 kcal' : 'Cut Mode: 1,875 kcal');
+    }
+
+    function renderHeader() {
+      const btn = document.getElementById('week7Toggle');
+      const lbl = document.getElementById('week7Label');
+      const badge = document.getElementById('modeBadge');
+      const sub = document.getElementById('dateSub');
+      const targetKcal = getCalorieTarget();
+
+      if (state.week7Break) {
+        btn.classList.add('active');
+        lbl.textContent = 'Wk 7 Break: ON';
+        badge.textContent = 'BREAK 2,250';
+        badge.style.color = '#fde68a';
+      } else {
+        btn.classList.remove('active');
+        lbl.textContent = 'Wk 7 Break: OFF';
+        badge.textContent = 'CUT 1,875';
+        badge.style.color = 'var(--accent)';
+      }
+
+      sub.textContent = `${getTodayDayName()} · ${state.lastDate} · Target ${targetKcal.toLocaleString()} kcal / 120g P`;
+    }
+
+    function fmtQty(q) {
+      return Number.isInteger(q) ? `${q}x` : `${q.toFixed(1)}x`;
+    }
+
+    /* ---------------- TAB 1: MESS MENU ---------------- */
+    function renderMessTab() {
+      const strip = document.getElementById('dayStrip');
+      strip.innerHTML = '';
+      const todayName = getTodayDayName();
+
+      DAYS.forEach(day => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'day-pill' + (state.selectedMessDay === day ? ' active' : '');
+        b.textContent = day.slice(0, 3) + (day === todayName ? ' •' : '');
+        b.onclick = () => {
+          state.selectedMessDay = day;
+          saveState();
+          renderMessTab();
+        };
+        strip.appendChild(b);
+      });
+
+      document.getElementById('activeDayLabel').textContent = state.selectedMessDay;
+      document.getElementById('menuCardTitle').textContent = `IIMT Mess — ${state.selectedMessDay}`;
+
+      // Staples
+      const wQty = Number(state.stapleQty.whey) || 0;
+      const lQty = Number(state.stapleQty.lassi) || 0;
+      document.getElementById('stapleWheyCard').classList.toggle('checked', wQty > 0);
+      document.getElementById('stapleLassiCard').classList.toggle('checked', lQty > 0);
+      document.getElementById('wheyStatus').textContent = (wQty > 0 ? '✓ ' : '') + '1 Scoop Whey Protein';
+      document.getElementById('wheyMeta').textContent = `${Math.round(wQty * 24)}g P · ${Math.round(wQty * 120)} kcal (24g/scoop)`;
+      document.getElementById('wheyQtyVal').textContent = fmtQty(wQty);
+
+      document.getElementById('lassiStatus').textContent = (lQty > 0 ? '✓ ' : '') + 'Amul High Protein Lassi';
+      document.getElementById('lassiMeta').textContent = `${Math.round(lQty * 15)}g P · ${Math.round(lQty * 107)} kcal (15g/pack)`;
+      document.getElementById('lassiQtyVal').textContent = fmtQty(lQty);
+
+      // Meals
+      const container = document.getElementById('mealGroupsContainer');
+      container.innerHTML = '';
+      const dayMenu = MENU_DATA[state.selectedMessDay];
+      const qMap = state.dayQtyByDay[state.selectedMessDay] || {};
+
+      let totalP = wQty * 24 + lQty * 15;
+      let totalKcal = wQty * 120 + lQty * 107;
+
+      ['Breakfast', 'Lunch', 'Snacks', 'Dinner'].forEach(meal => {
+        const items = dayMenu[meal] || [];
+        if (!items.length) return;
+
+        let mealP = 0;
+        let mealKcal = 0;
+        items.forEach(it => {
+          const q = Number(qMap[it.id]) || 0;
+          if (q > 0) {
+            mealP += it.p * q;
+            mealKcal += it.kcal * q;
+          }
+        });
+        totalP += mealP;
+        totalKcal += mealKcal;
+
+        const heading = document.createElement('div');
+        heading.className = 'meal-heading';
+        heading.innerHTML = `<span>${meal}</span><span>${mealP.toFixed(1).replace(/\.0$/, '')}g P · ${Math.round(mealKcal)} kcal</span>`;
+        container.appendChild(heading);
+
+        items.forEach(item => {
+          const qty = Number(qMap[item.id]) || 0;
+          const isChecked = qty > 0;
+          const effP = (item.p * (qty || 1)).toFixed(1).replace(/\.0$/, '');
+          const effKcal = Math.round(item.kcal * (qty || 1));
+
+          const row = document.createElement('div');
+          row.className = 'food-item' + (isChecked ? ' checked' : '');
+          row.innerHTML = `
+            <div class="food-left" onclick="toggleMenuItem('${item.id}')">
+              <input type="checkbox" class="food-check" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleMenuItem('${item.id}')" />
+              <div class="food-info">
+                <span class="food-name">${escapeHtml(item.name)}</span>
+                <span class="food-sub-macro">${isChecked ? `Logged (${fmtQty(qty)}): ${effP}g P · ${effKcal} kcal` : `1x serving: ${item.p}g P · ${item.kcal} kcal`}</span>
+              </div>
+            </div>
+            <div class="food-right">
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" aria-label="Decrease quantity" onclick="adjustItemQty('${item.id}', -0.5)">−</button>
+                <span class="qty-val">${fmtQty(qty)}</span>
+                <button type="button" class="qty-btn" aria-label="Increase quantity" onclick="adjustItemQty('${item.id}', 0.5)">+</button>
+              </div>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+      });
+
+      // Custom foods
+      const customList = document.getElementById('customFoodList');
+      customList.innerHTML = '';
+      state.customFoods.forEach((cf, idx) => {
+        const cQty = Number(cf.qty ?? 1) || 0;
+        const cP = (Number(cf.p) || 0) * cQty;
+        const cKcal = (Number(cf.kcal) || 0) * cQty;
+        totalP += cP;
+        totalKcal += cKcal;
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.style.display = 'flex';
+        div.style.justifyContent = 'space-between';
+        div.style.alignItems = 'center';
+        div.style.gap = '8px';
+        div.innerHTML = `
+          <div style="min-width:0; flex:1;">
+            <strong>${escapeHtml(cf.name)}</strong><br/>
+            <span class="muted">${cP.toFixed(1).replace(/\.0$/, '')}g P · ${Math.round(cKcal)} kcal</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="qty-stepper">
+              <button type="button" class="qty-btn" onclick="adjustCustomFoodQty(${idx}, -0.5)">−</button>
+              <span class="qty-val">${fmtQty(cQty)}</span>
+              <button type="button" class="qty-btn" onclick="adjustCustomFoodQty(${idx}, 0.5)">+</button>
+            </div>
+            <button type="button" class="del-btn" onclick="deleteCustomFood(${idx})">✕</button>
+          </div>
+        `;
+        customList.appendChild(div);
+      });
+
+      const targetKcal = getCalorieTarget();
+      const pPct = Math.min(100, Math.round((totalP / PROTEIN_TARGET) * 100));
+      const cPct = Math.min(100, Math.round((totalKcal / targetKcal) * 100));
+
+      document.getElementById('proteinText').textContent = `${totalP.toFixed(1).replace(/\.0$/, '')}g / ${PROTEIN_TARGET}g`;
+      document.getElementById('proteinBar').style.width = pPct + '%';
+
+      document.getElementById('calorieText').textContent = `${Math.round(totalKcal).toLocaleString()} / ${targetKcal.toLocaleString()} kcal`;
+      const cBar = document.getElementById('calorieBar');
+      cBar.style.width = cPct + '%';
+      cBar.style.background = totalKcal > targetKcal ? 'var(--warn)' : 'var(--accent)';
+
+      renderNutritionHistory();
+    }
+
+    function toggleMenuItem(itemId) {
+      const cur = Number(state.dayQtyByDay[state.selectedMessDay][itemId]) || 0;
+      const itemDef = ['Breakfast', 'Lunch', 'Snacks', 'Dinner']
+        .flatMap(m => MENU_DATA[state.selectedMessDay][m] || [])
+        .find(x => x.id === itemId);
+      const restoreQty = (itemDef && itemDef.defaultQty > 0) ? itemDef.defaultQty : 1;
+      state.dayQtyByDay[state.selectedMessDay][itemId] = cur > 0 ? 0 : restoreQty;
+      saveState();
+      renderMessTab();
+    }
+
+    function adjustItemQty(itemId, delta) {
+      const cur = Number(state.dayQtyByDay[state.selectedMessDay][itemId]) || 0;
+      const next = Math.max(0, Math.min(10, Math.round((cur + delta) * 10) / 10));
+      state.dayQtyByDay[state.selectedMessDay][itemId] = next;
+      saveState();
+      renderMessTab();
+    }
+
+    function toggleStaple(key) {
+      const cur = Number(state.stapleQty[key]) || 0;
+      state.stapleQty[key] = cur > 0 ? 0 : 1;
+      saveState();
+      renderMessTab();
+    }
+
+    function adjustStapleQty(key, delta) {
+      const cur = Number(state.stapleQty[key]) || 0;
+      const next = Math.max(0, Math.min(10, Math.round((cur + delta) * 10) / 10));
+      state.stapleQty[key] = next;
+      saveState();
+      renderMessTab();
+    }
+
+    function resetCurrentDayMenu() {
+      state.dayQtyByDay[state.selectedMessDay] = defaultDayQuantities(state.selectedMessDay);
+      saveState();
+      renderMessTab();
+      showToast(`${state.selectedMessDay} menu reset`);
+    }
+
+    function addCustomFood(e) {
+      e.preventDefault();
+      const name = document.getElementById('cfName').value.trim();
+      const p = parseFloat(document.getElementById('cfProtein').value);
+      const kcal = parseFloat(document.getElementById('cfKcal').value);
+      if (!name || isNaN(p) || isNaN(kcal)) return;
+      state.customFoods.push({ name, p, kcal, qty: 1 });
+      saveState();
+      e.target.reset();
+      renderMessTab();
+      showToast('Added custom food');
+    }
+
+    function adjustCustomFoodQty(idx, delta) {
+      const item = state.customFoods[idx];
+      if (!item) return;
+      const cur = Number(item.qty ?? 1) || 0;
+      const next = Math.max(0, Math.min(10, Math.round((cur + delta) * 10) / 10));
+      if (next === 0) {
+        state.customFoods.splice(idx, 1);
+      } else {
+        item.qty = next;
+      }
+      saveState();
+      renderMessTab();
+    }
+
+    function deleteCustomFood(idx) {
+      state.customFoods.splice(idx, 1);
+      saveState();
+      renderMessTab();
+    }
+
+    function renderNutritionHistory() {
+      const list = document.getElementById('nutritionHistoryList');
+      if (!list) return;
+      list.innerHTML = '';
+      if (!state.nutritionHistory || !state.nutritionHistory.length) {
+        list.innerHTML = `<div class="muted">Previous days' protein &amp; calorie totals are archived here automatically at midnight.</div>`;
+        return;
+      }
+      state.nutritionHistory.forEach((h, i) => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.style.display = 'flex';
+        div.style.justifyContent = 'space-between';
+        div.style.alignItems = 'center';
+        div.innerHTML = `
+          <div><strong>${h.date}</strong> (${escapeHtml(h.dayName)}) — <strong>${h.protein}g P</strong> · ${Number(h.kcal).toLocaleString()} kcal</div>
+          <button type="button" class="del-btn" onclick="deleteNutritionHistory(${i})">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function deleteNutritionHistory(idx) {
+      state.nutritionHistory.splice(idx, 1);
+      saveState();
+      renderNutritionHistory();
+    }
+
+    /* ---------------- TAB 2: GYM & REST TIMER ---------------- */
+    let timerSeconds = 90;
+    let timerRemaining = 90;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timerDisplay').textContent = formatTime(timerRemaining);
+      document.getElementById('timerStartPauseBtn').textContent = timerInterval ? 'Pause' : 'Start';
+    }
+
+    function playTimerChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function startRestTimer(sec) {
+      if (typeof sec === 'number') {
+        timerSeconds = sec;
+        timerRemaining = sec;
+      }
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerRemaining > 0) {
+          timerRemaining -= 1;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          updateTimerUI();
+          playTimerChime();
+          showToast('Rest complete — next set!');
+        }
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        updateTimerUI();
+      } else {
+        if (timerRemaining <= 0) timerRemaining = timerSeconds;
+        startRestTimer();
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRemaining = timerSeconds;
+      updateTimerUI();
+    }
+
+    function setTimerSeconds(sec) {
+      timerSeconds = sec;
+      timerRemaining = sec;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      updateTimerUI();
+      showToast(`Rest timer set to ${sec}s`);
+    }
+
+    function renderGymTab() {
+      const strip = document.getElementById('gymDayStrip');
+      strip.innerHTML = '';
+      DAYS.forEach(day => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'day-pill' + (state.selectedGymDay === day ? ' active' : '');
+        b.textContent = day.slice(0, 3);
+        b.onclick = () => {
+          state.selectedGymDay = day;
+          saveState();
+          renderGymTab();
+        };
+        strip.appendChild(b);
+      });
+
+      const split = GYM_SPLITS[state.selectedGymDay];
+      document.getElementById('gymSplitTitle').textContent = split.title;
+      document.getElementById('gymSplitFocus').textContent = split.focus;
+
+      const box = document.getElementById('gymExercisesContainer');
+      box.innerHTML = '';
+
+      const dayExercises = getExercisesForDay(state.selectedGymDay);
+
+      if (!dayExercises.length) {
+        box.innerHTML = `<div class="log-item"><strong>${split.rest ? 'Scheduled Rest Day' : 'No Exercises Yet'}</strong><br/><span class="muted">${split.rest ? 'Focus on sleep, hydration, 8,000+ steps, or add a custom exercise below if you train.' : 'Add an exercise below to start logging.'}</span></div>`;
+      } else {
+        dayExercises.forEach(ex => {
+          const exKey = `${state.selectedGymDay}_${ex.id}`;
+          const extraSets = Number(state.extraSetsByExercise[exKey]) || 0;
+          const totalSets = Math.max(1, ex.sets + extraSets);
+          const prevInfo = getPreviousExerciseSession(ex.id, ex.name);
+          const noteVal = state.exerciseNotes[exKey] || '';
+
+          const card = document.createElement('div');
+          card.className = 'ex-card';
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div class="ex-title">${escapeHtml(ex.name)}</div>
+                <div class="ex-target">Target: ${escapeHtml(ex.target)} · ${totalSets} sets</div>
+                <div class="ex-prev">${prevInfo ? `Prev (${prevInfo.date}): ${escapeHtml(prevInfo.text)}` : 'Prev: No saved session yet'}</div>
+              </div>
+              <div style="display:flex; gap:5px; flex-shrink:0; align-items:center;">
+                ${totalSets > 1 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="changeExerciseSetCount('${exKey}', ${ex.sets}, -1)" title="Remove last set">− Set</button>` : ''}
+                <button type="button" class="btn btn-primary btn-sm" onclick="changeExerciseSetCount('${exKey}', ${ex.sets}, 1)">+ Add Set</button>
+                ${ex.isCustom ? `<button type="button" class="del-btn" onclick="removeCustomExercise('${ex.id}')" title="Remove exercise">✕</button>` : ''}
+              </div>
+            </div>
+          `;
+
+          for (let s = 1; s <= totalSets; s++) {
+            const key = `${state.selectedGymDay}_${ex.id}_s${s}`;
+            const prevKey = s > 1 ? `${state.selectedGymDay}_${ex.id}_s${s - 1}` : null;
+            const prevDraft = prevKey ? state.gymDrafts[prevKey] : null;
+            if (!state.gymDrafts[key]) {
+              state.gymDrafts[key] = {
+                weight: (prevDraft && prevDraft.weight !== '' ? prevDraft.weight : (ex.defaultWeight || '')),
+                reps: (prevDraft && prevDraft.reps !== '' ? prevDraft.reps : (ex.defaultReps || '')),
+                done: false
+              };
+            }
+            const draft = state.gymDrafts[key];
+
+            const row = document.createElement('div');
+            row.className = 'set-row';
+            row.innerHTML = `
+              <span class="set-label">Set ${s}</span>
+              <input type="text" class="set-input" placeholder="kg" value="${escapeHtml(draft.weight)}" oninput="updateSetDraft('${key}', 'weight', this.value)" />
+              <input type="text" class="set-input" placeholder="reps" value="${escapeHtml(draft.reps)}" oninput="updateSetDraft('${key}', 'reps', this.value)" />
+              <input type="checkbox" class="set-box" ${draft.done ? 'checked' : ''} onchange="onSetCheckboxChange('${key}', this.checked)" />
+            `;
+            card.appendChild(row);
+          }
+
+          const noteInput = document.createElement('input');
+          noteInput.type = 'text';
+          noteInput.className = 'ex-note-input';
+          noteInput.placeholder = 'Quick note (e.g., felt strong, +2.5kg next week)...';
+          noteInput.value = noteVal;
+          noteInput.oninput = (e) => updateExerciseNote(exKey, e.target.value);
+          card.appendChild(noteInput);
+
+          box.appendChild(card);
+        });
+      }
+
+      renderGymProgressionSummary();
+      renderWorkoutHistory();
+    }
+
+    function getPreviousExerciseSession(exId, exName) {
+      for (const h of state.workoutHistory) {
+        if (h.exerciseRecords && h.exerciseRecords[exId] && h.exerciseRecords[exId].sets && h.exerciseRecords[exId].sets.length) {
+          const rec = h.exerciseRecords[exId];
+          const setsTxt = rec.sets.map(s => `${s.weight || '-'}kg×${s.reps || '-'}`).join(', ');
+          const noteSuffix = rec.note ? ` · "${rec.note}"` : '';
+          return { date: h.date, text: setsTxt + noteSuffix };
+        }
+        if (h.summary && h.summary.includes(exName)) {
+          const parts = h.summary.split(' · ').filter(p => p.startsWith(exName));
+          if (parts.length) {
+            const cleaned = parts.map(p => p.replace(/^.*?:\s*/, '')).join(', ');
+            return { date: h.date, text: cleaned };
+          }
+        }
+      }
+      return null;
+    }
+
+    function updateExerciseNote(exKey, value) {
+      state.exerciseNotes[exKey] = value;
+      saveState();
+    }
+
+    function changeExerciseSetCount(exKey, baseSets, delta) {
+      const curExtra = Number(state.extraSetsByExercise[exKey]) || 0;
+      const curTotal = Math.max(1, baseSets + curExtra);
+      const nextTotal = Math.max(1, Math.min(12, curTotal + delta));
+      state.extraSetsByExercise[exKey] = nextTotal - baseSets;
+      saveState();
+      renderGymTab();
+      showToast(delta > 0 ? `Added Set ${nextTotal}` : `Removed Set ${curTotal}`);
+    }
+
+    function updateSetDraft(key, field, value) {
+      if (!state.gymDrafts[key]) state.gymDrafts[key] = { weight: '', reps: '', done: false };
+      state.gymDrafts[key][field] = value;
+      saveState();
+      renderGymProgressionSummary();
+    }
+
+    function onSetCheckboxChange(key, checked) {
+      if (!state.gymDrafts[key]) state.gymDrafts[key] = { weight: '', reps: '', done: false };
+      state.gymDrafts[key].done = checked;
+      saveState();
+      renderGymProgressionSummary();
+      if (checked) {
+        startRestTimer(timerSeconds || 90);
+        showToast(`Set done — ${timerSeconds || 90}s rest started`);
+      }
+    }
+
+    function getExercisesForDay(dayName) {
+      const baseList = (GYM_SPLITS[dayName] && GYM_SPLITS[dayName].exercises) || [];
+      const customList = (state.customExercisesByDay && state.customExercisesByDay[dayName]) || [];
+      return [...baseList, ...customList];
+    }
+
+    function addCustomExercise(e) {
+      e.preventDefault();
+      const name = document.getElementById('ceName').value.trim();
+      const sets = Math.max(1, Math.min(10, parseInt(document.getElementById('ceSets').value, 10) || 3));
+      const target = document.getElementById('ceTarget').value.trim() || `${sets} sets`;
+      if (!name) return;
+
+      if (!state.customExercisesByDay[state.selectedGymDay]) {
+        state.customExercisesByDay[state.selectedGymDay] = [];
+      }
+      const id = 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      state.customExercisesByDay[state.selectedGymDay].push({
+        id,
+        name,
+        target,
+        sets,
+        defaultWeight: '',
+        defaultReps: '',
+        isCustom: true
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('ceSets').value = '3';
+      renderGymTab();
+      showToast(`Added "${name}"`);
+    }
+
+    function removeCustomExercise(exId) {
+      const list = state.customExercisesByDay[state.selectedGymDay] || [];
+      state.customExercisesByDay[state.selectedGymDay] = list.filter(x => x.id !== exId);
+      saveState();
+      renderGymTab();
+      showToast('Removed custom exercise');
+    }
+
+    function renderGymProgressionSummary() {
+      const box = document.getElementById('gymProgressionSummary');
+      const badge = document.getElementById('gymVolumeBadge');
+      if (!box || !badge) return;
+
+      const split = GYM_SPLITS[state.selectedGymDay];
+      if (split.rest) {
+        badge.textContent = 'Rest Day';
+        box.innerHTML = `<div class="muted">Active recovery day — volume tracks on Mon/Tue/Wed/Fri/Sat splits.</div>`;
+        return;
+      }
+
+      let totalDoneSets = 0;
+      let totalVolume = 0;
+      const rowsHtml = [];
+
+      getExercisesForDay(state.selectedGymDay).forEach(ex => {
+        const exKey = `${state.selectedGymDay}_${ex.id}`;
+        const extraSets = Number(state.extraSetsByExercise[exKey]) || 0;
+        const totalSets = Math.max(1, ex.sets + extraSets);
+        let exDone = 0;
+        let exVol = 0;
+        let bestWeight = 0;
+        let bestReps = 0;
+
+        for (let s = 1; s <= totalSets; s++) {
+          const key = `${state.selectedGymDay}_${ex.id}_s${s}`;
+          const d = state.gymDrafts[key];
+          if (d && d.done) {
+            exDone += 1;
+            const w = parseFloat(d.weight) || 0;
+            const r = parseFloat(d.reps) || 0;
+            exVol += w * r;
+            if (w > bestWeight || (w === bestWeight && r > bestReps)) {
+              bestWeight = w;
+              bestReps = r;
+            }
+          }
+        }
+
+        totalDoneSets += exDone;
+        totalVolume += exVol;
+
+        // Compare top set against previous session if available
+        const prev = getPreviousExerciseSession(ex.id, ex.name);
+        let trendTag = '';
+        if (exDone > 0 && prev) {
+          const prevWeights = [...prev.text.matchAll(/([0-9.]+)kg/g)].map(m => parseFloat(m[1]) || 0);
+          const prevMax = prevWeights.length ? Math.max(...prevWeights) : 0;
+          if (bestWeight > prevMax && prevMax > 0) {
+            trendTag = ` <span style="color:var(--accent-2); font-weight:700;">↑ +${(bestWeight - prevMax).toFixed(1).replace(/\.0$/, '')}kg</span>`;
+          }
+        }
+
+        rowsHtml.push(`
+          <div class="prog-row">
+            <div style="min-width:0; flex:1;">
+              <strong>${escapeHtml(ex.name)}</strong>${trendTag}<br/>
+              <span class="muted">${exDone}/${totalSets} sets${bestWeight > 0 ? ` · Top: ${bestWeight}kg × ${bestReps}` : ''}</span>
+            </div>
+            <div style="text-align:right; font-weight:700; white-space:nowrap;">
+              ${Math.round(exVol).toLocaleString()} kg
+            </div>
+          </div>
+        `);
+      });
+
+      badge.textContent = `${totalDoneSets} sets · ${Math.round(totalVolume).toLocaleString()} kg`;
+      box.innerHTML = rowsHtml.join('');
+    }
+
+    function saveWorkoutSession() {
+      const split = GYM_SPLITS[state.selectedGymDay];
+      if (split.rest) {
+        showToast('Rest day — no workout sets to save');
+        return;
+      }
+      const completedSets = [];
+      const exerciseRecords = {};
+      let sessionVolume = 0;
+
+      getExercisesForDay(state.selectedGymDay).forEach(ex => {
+        const exKey = `${state.selectedGymDay}_${ex.id}`;
+        const extraSets = Number(state.extraSetsByExercise[exKey]) || 0;
+        const totalSets = Math.max(1, ex.sets + extraSets);
+        const note = (state.exerciseNotes[exKey] || '').trim();
+        const doneList = [];
+
+        for (let s = 1; s <= totalSets; s++) {
+          const key = `${state.selectedGymDay}_${ex.id}_s${s}`;
+          const d = state.gymDrafts[key];
+          if (d && d.done) {
+            const wStr = d.weight || '-';
+            const rStr = d.reps || '-';
+            completedSets.push(`${ex.name} S${s}: ${wStr}kg × ${rStr}`);
+            doneList.push({ weight: d.weight || '', reps: d.reps || '' });
+            sessionVolume += (parseFloat(d.weight) || 0) * (parseFloat(d.reps) || 0);
+          }
+        }
+
+        if (doneList.length || note) {
+          exerciseRecords[ex.id] = { name: ex.name, sets: doneList, note };
+          if (note) {
+            completedSets.push(`${ex.name} Note: "${note}"`);
+          }
+        }
+      });
+
+      state.workoutHistory.unshift({
+        id: Date.now(),
+        date: getLocalDateISO(),
+        splitTitle: split.title,
+        completedCount: completedSets.length,
+        volumeKg: Math.round(sessionVolume),
+        exerciseRecords,
+        summary: completedSets.length ? completedSets.join(' · ') : 'Session logged'
+      });
+      state.workoutHistory = state.workoutHistory.slice(0, 30);
+      saveState();
+      renderGymTab();
+      showToast('Workout session saved');
+    }
+
+    function renderWorkoutHistory() {
+      const list = document.getElementById('workoutHistoryList');
+      list.innerHTML = '';
+      if (!state.workoutHistory.length) {
+        list.innerHTML = `<div class="muted">No saved workout sessions yet.</div>`;
+        return;
+      }
+      state.workoutHistory.forEach((h, i) => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${escapeHtml(h.splitTitle)}</strong>
+            <div>
+              <span class="muted" style="margin-right:6px;">${h.date} (${h.completedCount} sets)</span>
+              <button type="button" class="del-btn" onclick="deleteWorkoutLog(${i})">✕</button>
+            </div>
+          </div>
+          <div class="muted" style="margin-top:4px;">${escapeHtml(h.summary)}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function deleteWorkoutLog(idx) {
+      state.workoutHistory.splice(idx, 1);
+      saveState();
+      renderWorkoutHistory();
+    }
+
+    /* ---------------- TAB 3: BODY & NAVY BF% ---------------- */
+    function calcNavyBF(waistCm, neckCm, heightCm = HEIGHT_CM) {
+      const diff = Math.max(5, waistCm - neckCm);
+      const bf = 495 / (1.0324 - 0.19077 * Math.log10(diff) + 0.15456 * Math.log10(heightCm)) - 450;
+      return Math.max(3, Math.min(55, bf));
+    }
+
+    function renderBodyTab() {
+      document.getElementById('bodyDate').value = getLocalDateISO();
+      const sorted = [...state.bodyLogs].sort((a, b) => a.date.localeCompare(b.date));
+      const latest = sorted[sorted.length - 1] || { weight: START_WEIGHT, waist: START_WAIST, neck: 32.0 };
+
+      const last7 = sorted.slice(-7);
+      const avg7 = last7.reduce((acc, r) => acc + Number(r.weight), 0) / (last7.length || 1);
+      const bf = calcNavyBF(Number(latest.waist), Number(latest.neck || 32), HEIGHT_CM);
+
+      document.getElementById('avgWeightVal').textContent = `${avg7.toFixed(1)} kg`;
+      document.getElementById('weightDeltaSub').textContent = `Latest: ${Number(latest.weight).toFixed(1)} kg · Goal 62.0 kg`;
+      document.getElementById('navyBfVal').textContent = `${bf.toFixed(1)}%`;
+      document.getElementById('bfTargetSub').textContent = `Waist ${Number(latest.waist).toFixed(1)} cm · Goal ~15–16%`;
+
+      const wSpan = START_WEIGHT - TARGET_WEIGHT;
+      const wProg = Math.max(0, Math.min(100, Math.round(((START_WEIGHT - avg7) / wSpan) * 100)));
+      document.getElementById('weightProgText').textContent = `${wProg}% (${avg7.toFixed(1)} kg)`;
+      document.getElementById('weightProgBar').style.width = wProg + '%';
+
+      const waistSpan = START_WAIST - TARGET_WAIST;
+      const waistProg = Math.max(0, Math.min(100, Math.round(((START_WAIST - Number(latest.waist)) / waistSpan) * 100)));
+      document.getElementById('waistProgText').textContent = `${waistProg}% (${Number(latest.waist).toFixed(1)} cm)`;
+      document.getElementById('waistProgBar').style.width = waistProg + '%';
+
+      renderWeightChart(sorted);
+
+      const list = document.getElementById('bodyLogsList');
+      list.innerHTML = '';
+      [...sorted].reverse().forEach(entry => {
+        const entryBf = calcNavyBF(Number(entry.waist), Number(entry.neck || 32), HEIGHT_CM);
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.style.display = 'flex';
+        div.style.justifyContent = 'space-between';
+        div.style.alignItems = 'center';
+        div.innerHTML = `
+          <div>
+            <strong>${entry.date}</strong> · ${Number(entry.weight).toFixed(1)} kg · Waist ${Number(entry.waist).toFixed(1)} cm · <strong>${entryBf.toFixed(1)}% BF</strong>
+          </div>
+          <button type="button" class="del-btn" onclick="deleteBodyLogByDate('${entry.date}')">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function setBodyChartMode(mode) {
+      state.bodyChartMode = mode;
+      saveState();
+      renderBodyTab();
+    }
+
+    function renderWeightChart(sortedLogs) {
+      const pills = document.querySelectorAll('#chartModePills .seg-pill');
+      const mode = state.bodyChartMode || 'both';
+      pills.forEach(p => p.classList.toggle('active', p.dataset.mode === mode));
+
+      const svg = document.getElementById('weightChart');
+      if (!sortedLogs.length) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const padX = 28;
+      const padY = 22;
+      const w = 480 - padX * 2;
+      const h = 160 - padY * 2;
+
+      const weights = sortedLogs.map(x => Number(x.weight));
+      const waists = sortedLogs.map(x => Number(x.waist || START_WAIST));
+
+      const minW = Math.min(TARGET_WEIGHT - 0.5, ...weights);
+      const maxW = Math.max(START_WEIGHT + 0.5, ...weights);
+
+      const minWaist = Math.min(TARGET_WAIST - 0.5, ...waists);
+      const maxWaist = Math.max(START_WAIST + 0.5, ...waists);
+
+      const weightPts = sortedLogs.map((item, idx) => {
+        const x = padX + (sortedLogs.length === 1 ? w / 2 : (idx / (sortedLogs.length - 1)) * w);
+        const ratio = (Number(item.weight) - minW) / (maxW - minW || 1);
+        const y = padY + h - ratio * h;
+        return { x, y };
+      });
+
+      const waistPts = sortedLogs.map((item, idx) => {
+        const x = padX + (sortedLogs.length === 1 ? w / 2 : (idx / (sortedLogs.length - 1)) * w);
+        const ratio = (Number(item.waist || START_WAIST) - minWaist) / (maxWaist - minWaist || 1);
+        const y = padY + h - ratio * h;
+        return { x, y };
+      });
+
+      let parts = [];
+
+      if (mode === 'weight' || mode === 'both') {
+        const goalRatio = (TARGET_WEIGHT - minW) / (maxW - minW || 1);
+        const goalY = padY + h - goalRatio * h;
+        const polyW = weightPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const circW = weightPts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#38bdf8" />`).join('');
+        parts.push(`
+          <line x1="${padX}" y1="${goalY.toFixed(1)}" x2="${480 - padX}" y2="${goalY.toFixed(1)}" stroke="#22c55e" stroke-dasharray="4 4" stroke-width="1.3" />
+          <text x="${padX}" y="13" fill="#38bdf8" font-size="10" font-weight="700">● Weight (Goal 62.0 kg)</text>
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${polyW}" />
+          ${circW}
+        `);
+      }
+
+      if (mode === 'waist' || mode === 'both') {
+        const waistGoalRatio = (TARGET_WAIST - minWaist) / (maxWaist - minWaist || 1);
+        const waistGoalY = padY + h - waistGoalRatio * h;
+        const polyWaist = waistPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const circWaist = waistPts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#a78bfa" />`).join('');
+        parts.push(`
+          <line x1="${padX}" y1="${waistGoalY.toFixed(1)}" x2="${480 - padX}" y2="${waistGoalY.toFixed(1)}" stroke="#a78bfa" stroke-dasharray="3 3" stroke-opacity="0.65" stroke-width="1.3" />
+          <text x="${480 - padX}" y="13" fill="#a78bfa" font-size="10" font-weight="700" text-anchor="end">● Waist (Goal 77.5 cm)</text>
+          <polyline fill="none" stroke="#a78bfa" stroke-width="2.5" points="${polyWaist}" />
+          ${circWaist}
+        `);
+      }
+
+      svg.innerHTML = parts.join('');
+    }
+
+    function addBodyLog(e) {
+      e.preventDefault();
+      const date = document.getElementById('bodyDate').value;
+      const weight = parseFloat(document.getElementById('bodyWeight').value);
+      const waist = parseFloat(document.getElementById('bodyWaist').value);
+      const neck = parseFloat(document.getElementById('bodyNeck').value) || 32.0;
+      if (!date || isNaN(weight) || isNaN(waist)) return;
+
+      const existingIdx = state.bodyLogs.findIndex(x => x.date === date);
+      const row = { date, weight, waist, neck };
+      if (existingIdx >= 0) {
+        state.bodyLogs[existingIdx] = row;
+      } else {
+        state.bodyLogs.push(row);
+      }
+      saveState();
+      renderBodyTab();
+      showToast('Morning check-in saved');
+    }
+
+    function deleteBodyLogByDate(date) {
+      state.bodyLogs = state.bodyLogs.filter(x => x.date !== date);
+      saveState();
+      renderBodyTab();
+    }
+
+    /* ---------------- TAB 4: BACKUP & RESTORE ---------------- */
+    function copyJsonBackup() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      document.getElementById('jsonBackupBox').value = jsonStr;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonStr).then(() => showToast('JSON backup copied to clipboard')).catch(() => showToast('JSON populated below'));
+      } else {
+        showToast('JSON populated below');
+      }
+    }
+
+    function downloadJsonBackup() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      document.getElementById('jsonBackupBox').value = jsonStr;
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hostel-cut-tracker-${getLocalDateISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded JSON backup');
+    }
+
+    function restoreJsonBackup() {
+      const raw = document.getElementById('jsonBackupBox').value.trim();
+      if (!raw) {
+        showToast('Paste JSON backup first');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        const base = createDefaultState();
+        state = {
+          ...base,
+          ...parsed,
+          stapleQty: { ...base.stapleQty, ...(parsed.stapleQty || {}) },
+          dayQtyByDay: { ...base.dayQtyByDay, ...(parsed.dayQtyByDay || {}) }
+        };
+        saveState();
+        renderAll();
+        showToast('JSON backup restored');
+      } catch (err) {
+        showToast('Invalid JSON format');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderMessTab();
+      renderGymTab();
+      renderBodyTab();
+      updateTimerUI();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
